@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <title>Web3 Quest — Learn Crypto & Blockchain</title>
   <style>
     :root {
@@ -753,13 +756,31 @@ let state = {
   answered: false
 };
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function saveState() {
   try { localStorage.setItem('web3q_state', JSON.stringify(state)); } catch(e) {}
 }
 function loadState() {
   try {
     const s = localStorage.getItem('web3q_state');
-    if (s) state = { ...state, ...JSON.parse(s) };
+    if (s) {
+      const p = JSON.parse(s);
+      // Whitelist-only merge — prevents prototype pollution
+      state = {
+        xp:            (typeof p.xp === 'number' && p.xp >= 0) ? p.xp : 0,
+        level:         (typeof p.level === 'number' && p.level >= 1) ? p.level : 1,
+        completed:     (Array.isArray(p.completed)) ? p.completed.filter(n => Number.isInteger(n) && n >= 0 && n < 6) : [],
+        currentLevelId:(typeof p.currentLevelId === 'number') ? p.currentLevelId : 0,
+        currentStep:   (typeof p.currentStep === 'number') ? p.currentStep : 0,
+        correctAnswers:(typeof p.correctAnswers === 'number') ? p.correctAnswers : 0,
+        answered:      (typeof p.answered === 'boolean') ? p.answered : false
+      };
+    }
   } catch(e) {}
   updateHeader();
 }
@@ -957,7 +978,8 @@ function showResults() {
   showScreen('results');
 
   if (state.completed.length === LEVELS.length && state.currentLevelId === LEVELS.length - 1) {
-    setTimeout(() => {
+    if (trophyTimeout) clearTimeout(trophyTimeout);
+    trophyTimeout = setTimeout(() => {
       document.getElementById('trophy-xp').textContent = state.xp + ' XP';
       showScreen('trophy');
     }, 2500);
@@ -1004,23 +1026,40 @@ function shortHash(str) {
 function renderChain() {
   const el = document.getElementById('chain-viz');
   if (!el) return;
-  el.innerHTML = chainBlocks.map((b, i) => `
-    ${i > 0 ? '<span class="chain-arrow">→</span>' : ''}
-    <div class="block ${i === 0 ? 'genesis' : ''} ${i === chainBlocks.length - 1 && i > 0 ? 'latest' : ''}">
+  // Build DOM nodes — never inject user data via innerHTML
+  el.innerHTML = '';
+  chainBlocks.forEach((b, i) => {
+    if (i > 0) {
+      const arrow = document.createElement('span');
+      arrow.className = 'chain-arrow';
+      arrow.textContent = '→';
+      el.appendChild(arrow);
+    }
+    const cls = ['block', i === 0 ? 'genesis' : '', (i === chainBlocks.length - 1 && i > 0) ? 'latest' : ''].join(' ').trim();
+    const block = document.createElement('div');
+    block.className = cls;
+    block.innerHTML = `
       <div class="block-label">Block #${b.id}</div>
       <div class="block-label">Hash</div>
-      <div class="block-val">${b.hash}</div>
+      <div class="block-val"></div>
       <div class="block-label">Prev Hash</div>
-      <div class="block-val" style="color:var(--muted)">${b.prevHash}</div>
+      <div class="block-val" style="color:var(--muted)"></div>
       <div class="block-label">Data</div>
-      <div class="block-val" style="color:var(--accent3); font-size:0.7rem">${b.data}</div>
-    </div>`).join('');
+      <div class="block-val" style="color:var(--accent3); font-size:0.7rem"></div>`;
+    const vals = block.querySelectorAll('.block-val');
+    vals[0].textContent = b.hash;
+    vals[1].textContent = b.prevHash;
+    vals[2].textContent = b.data; // safe: textContent never executes HTML
+    el.appendChild(block);
+  });
   el.scrollLeft = el.scrollWidth;
 }
 
 function addBlock() {
   const input = document.getElementById('tx-input');
-  const data = input.value.trim() || `Tx #${chainBlocks.length}`;
+  let data = input.value.trim();
+  if (data.length > 80) { alert('Max 80 characters'); return; }
+  if (!data) data = `Tx #${chainBlocks.length}`;
   const prev = chainBlocks.length ? chainBlocks[chainBlocks.length - 1].hash : '0x00000000';
   const hash = shortHash(data + prev + chainBlocks.length);
   chainBlocks.push({ id: chainBlocks.length, hash, prevHash: prev, data });
@@ -1068,16 +1107,10 @@ function renderWallet() {
     return;
   }
 
+  // Build tx history safely — use textContent for all dynamic values
   const txHtml = walletState.txs.length === 0
     ? '<p style="color:var(--muted); text-align:center; padding:16px 0">No transactions yet</p>'
-    : walletState.txs.map(tx => `
-        <div class="tx-item">
-          <div>
-            <div style="font-weight:700">${tx.label}</div>
-            <div style="color:var(--muted); font-size:0.75rem">${tx.time}</div>
-          </div>
-          <div class="amount ${tx.positive ? 'positive' : 'negative'}">${tx.positive ? '+' : ''}${tx.amount} ETH</div>
-        </div>`).join('');
+    : '<div id="tx-history-placeholder"></div>';
 
   el.innerHTML = `
     <div class="wallet-game">
@@ -1102,22 +1135,63 @@ function renderWallet() {
         ${txHtml}
       </div>
     </div>`;
+
+  // Populate tx history using textContent — never innerHTML — for user-derived data
+  const placeholder = el.querySelector('#tx-history-placeholder');
+  if (placeholder) {
+    walletState.txs.forEach(tx => {
+      const item = document.createElement('div');
+      item.className = 'tx-item';
+
+      const left = document.createElement('div');
+      const labelEl = document.createElement('div');
+      labelEl.style.fontWeight = '700';
+      labelEl.textContent = tx.label;
+      const timeEl = document.createElement('div');
+      timeEl.style.cssText = 'color:var(--muted); font-size:0.75rem';
+      timeEl.textContent = tx.time;
+      left.appendChild(labelEl);
+      left.appendChild(timeEl);
+
+      const amtEl = document.createElement('div');
+      amtEl.className = `amount ${tx.positive ? 'positive' : 'negative'}`;
+      amtEl.textContent = `${tx.positive ? '+' : ''}${tx.amount} ETH`;
+
+      item.appendChild(left);
+      item.appendChild(amtEl);
+      placeholder.appendChild(item);
+    });
+  }
 }
 
 function generateWallet() {
-  const chars = '0123456789abcdef';
-  let addr = '0x';
-  for (let i = 0; i < 40; i++) addr += chars[Math.floor(Math.random() * 16)];
+  // Use cryptographically secure random — not Math.random()
+  const bytes = new Uint8Array(20);
+  crypto.getRandomValues(bytes);
+  const addr = '0x' + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
   walletState.address = addr;
   walletState.generated = true;
   renderWallet();
 }
 
 function simSend() {
-  const to = document.getElementById('sim-to').value.trim() || '0x' + Array(40).fill(0).map(() => '0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+  const rawTo = document.getElementById('sim-to').value.trim();
   const amt = parseFloat(document.getElementById('sim-amt').value);
-  if (amt > walletState.balance) { alert('Insufficient balance!'); return; }
+  if (isNaN(amt) || amt <= 0 || amt > walletState.balance) { alert('Invalid amount!'); return; }
+  // Generate random address if blank; validate format if provided
+  let to;
+  if (!rawTo) {
+    const bytes = new Uint8Array(20);
+    crypto.getRandomValues(bytes);
+    to = '0x' + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+  } else if (/^0x[0-9a-fA-F]{40}$/.test(rawTo)) {
+    to = rawTo;
+  } else {
+    alert('Invalid address — must be 0x followed by 40 hex characters.');
+    return;
+  }
   walletState.balance -= amt;
+  // Store label as plain text — rendered with textContent later
   walletState.txs.unshift({
     label: `→ ${to.slice(0, 10)}...`,
     amount: -amt,
@@ -1130,15 +1204,25 @@ function simSend() {
 /* ═══════════════════════════════════════════
    INIT
 ═══════════════════════════════════════════ */
+let trophyTimeout = null;
+
+// Framebusting — prevent clickjacking in browsers that ignore CSP frame-ancestors
+if (window !== window.top) { window.top.location = window.location; }
+
 loadState();
 
-// After rendering concept with blockchain viz, init it
-const observer = new MutationObserver(() => {
-  if (document.getElementById('chain-viz') && chainBlocks.length === 0) {
-    initBlockchainViz();
-  }
-});
-observer.observe(document.getElementById('lesson-content'), { childList: true, subtree: true });
+// MutationObserver: disconnect before re-connecting to avoid stacking multiple observers
+let chainObserver = null;
+function attachChainObserver() {
+  if (chainObserver) chainObserver.disconnect();
+  chainObserver = new MutationObserver(() => {
+    if (document.getElementById('chain-viz') && chainBlocks.length === 0) {
+      initBlockchainViz();
+    }
+  });
+  chainObserver.observe(document.getElementById('lesson-content'), { childList: true, subtree: true });
+}
+attachChainObserver();
 </script>
 </body>
 </html>

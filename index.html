@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web3 Quest — Learn Crypto & Blockchain</title>
+  <style>
+    :root {
+      --bg: #0d0d1a;
+      --surface: #1a1a2e;
+      --card: #16213e;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #2d3748;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Stars background ─── */
+    #stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(124,58,237,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(6,182,212,0.08) 0%, transparent 60%);
+    }
+    #stars::before, #stars::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 30% 60%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 10%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 80%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 40%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 15% 85%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 45% 55%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 65% 25%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 70%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 35%, #fff 0%, transparent 100%);
+      opacity: 0.4;
+    }
+
+    /* ─── Layout ─── */
+    #app {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh; padding: 20px;
+    }
+
+    /* ─── Header ─── */
+    header {
+      width: 100%; max-width: 800px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 0; margin-bottom: 20px;
+    }
+    .logo {
+      font-size: 1.4rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .score-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      display: flex; gap: 16px;
+    }
+    .score-badge span { color: var(--accent3); font-weight: 700; }
+
+    /* ─── Screens ─── */
+    .screen {
+      width: 100%; max-width: 800px;
+      display: none; flex-direction: column; align-items: center;
+      gap: 24px; animation: fadeUp 0.4s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Hero ─── */
+    .hero { text-align: center; padding: 40px 20px; }
+    .hero-icon { font-size: 5rem; margin-bottom: 16px; display: block; animation: float 3s ease-in-out infinite; }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-12px); }
+    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; line-height: 1.1; margin-bottom: 12px; }
+    .hero h1 span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--muted); max-width: 480px; margin: 0 auto 32px; line-height: 1.6; }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      border: none; transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #9333ea); color: #fff; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-lg { padding: 18px 40px; font-size: 1.1rem; border-radius: 16px; }
+
+    /* ─── Level cards ─── */
+    .levels-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px; width: 100%;
+    }
+    .level-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      text-align: center;
+    }
+    .level-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 8px 32px rgba(124,58,237,0.2); }
+    .level-card.locked { opacity: 0.45; cursor: not-allowed; }
+    .level-card.completed { border-color: var(--success); }
+    .level-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+    .level-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .level-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .level-status { margin-top: 12px; font-size: 0.75rem; font-weight: 700; }
+    .level-status.done { color: var(--success); }
+    .level-status.lock { color: var(--muted); }
+
+    /* ─── Lesson screen ─── */
+    .lesson-header { width: 100%; }
+    .progress-bar-wrap { background: var(--surface); border-radius: 999px; height: 8px; overflow: hidden; margin-top: 8px; }
+    .progress-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.4s ease; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+
+    .concept-card {
+      width: 100%; background: var(--card);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 32px; line-height: 1.7;
+    }
+    .concept-card .concept-icon { font-size: 3rem; margin-bottom: 16px; display: block; }
+    .concept-card h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 16px; }
+    .concept-card p { color: var(--muted); margin-bottom: 12px; }
+    .concept-card .highlight {
+      background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.15));
+      border-left: 3px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 12px 16px; margin: 16px 0;
+      color: var(--text);
+    }
+    .tag {
+      display: inline-block; background: rgba(124,58,237,0.2);
+      color: var(--accent2); border-radius: 6px;
+      padding: 2px 10px; font-size: 0.75rem; font-weight: 700;
+      margin: 2px;
+    }
+
+    /* ─── Quiz ─── */
+    .quiz-question {
+      width: 100%; background: var(--card);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 32px;
+    }
+    .question-count { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+    .question-text { font-size: 1.15rem; font-weight: 700; margin-bottom: 24px; line-height: 1.5; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 12px; padding: 14px 18px;
+      cursor: pointer; font-size: 0.95rem;
+      transition: border-color 0.2s, background 0.2s;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .option:hover:not(.disabled) { border-color: var(--accent); background: rgba(124,58,237,0.1); }
+    .option.correct { border-color: var(--success); background: rgba(16,185,129,0.15); }
+    .option.wrong   { border-color: var(--danger);  background: rgba(239,68,68,0.15); }
+    .option.disabled { cursor: not-allowed; }
+    .option-letter {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 800; flex-shrink: 0;
+    }
+
+    /* ─── Feedback ─── */
+    .feedback {
+      width: 100%; border-radius: 16px; padding: 20px 24px;
+      font-size: 0.95rem; line-height: 1.6; display: none;
+    }
+    .feedback.correct { background: rgba(16,185,129,0.12); border: 1px solid var(--success); }
+    .feedback.wrong   { background: rgba(239,68,68,0.12);  border: 1px solid var(--danger); }
+    .feedback-title { font-weight: 800; margin-bottom: 6px; font-size: 1rem; }
+    .feedback.correct .feedback-title { color: var(--success); }
+    .feedback.wrong   .feedback-title { color: var(--danger); }
+
+    /* ─── Results ─── */
+    .results-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 48px 32px; text-align: center;
+      width: 100%;
+    }
+    .results-icon { font-size: 5rem; margin-bottom: 16px; display: block; }
+    .results-card h2 { font-size: 2rem; font-weight: 900; margin-bottom: 8px; }
+    .results-card .score-display {
+      font-size: 3.5rem; font-weight: 900;
+      background: linear-gradient(135deg, var(--accent3), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin: 16px 0;
+    }
+    .xp-earned {
+      background: rgba(245,158,11,0.15); border: 1px solid var(--accent3);
+      border-radius: 12px; padding: 12px 24px;
+      display: inline-block; color: var(--accent3); font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    /* ─── Wallet Mini-game ─── */
+    .wallet-game {
+      width: 100%; background: var(--card);
+      border: 1px solid var(--border); border-radius: 20px; padding: 32px;
+    }
+    .wallet-display {
+      background: var(--surface); border-radius: 16px;
+      padding: 20px; margin: 16px 0; font-family: monospace;
+      word-break: break-all; font-size: 0.85rem; color: var(--accent2);
+      border: 1px solid var(--border);
+    }
+    .wallet-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; font-family: sans-serif; }
+    .tx-item {
+      background: var(--surface); border-radius: 12px;
+      padding: 12px 16px; margin: 8px 0;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.85rem; border: 1px solid var(--border);
+    }
+    .tx-item .amount.positive { color: var(--success); font-weight: 700; }
+    .tx-item .amount.negative { color: var(--danger); font-weight: 700; }
+    .balance-big { font-size: 2.5rem; font-weight: 900; color: var(--accent3); text-align: center; margin: 12px 0; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0; }
+    .send-form { display: flex; flex-direction: column; gap: 12px; }
+    .input-row { display: flex; gap: 12px; }
+    .game-input {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; color: var(--text);
+      font-size: 0.95rem;
+    }
+    .game-input:focus { outline: none; border-color: var(--accent); }
+
+    /* ─── Blockchain Visualizer ─── */
+    .chain-wrap {
+      width: 100%; overflow-x: auto; padding: 16px 0;
+    }
+    .chain {
+      display: flex; align-items: center; gap: 0; min-width: max-content;
+    }
+    .block {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 12px; padding: 16px; min-width: 160px;
+      font-size: 0.75rem; font-family: monospace;
+      transition: border-color 0.3s;
+    }
+    .block.genesis { border-color: var(--accent3); }
+    .block.latest  { border-color: var(--accent2); }
+    .block .block-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; font-family: sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
+    .block .block-val { color: var(--accent2); word-break: break-all; margin-bottom: 6px; }
+    .chain-arrow { font-size: 1.5rem; color: var(--muted); padding: 0 8px; flex-shrink: 0; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 500px) {
+      .levels-grid { grid-template-columns: 1fr 1fr; }
+      .hero h1 { font-size: 1.8rem; }
+    }
+
+    /* ─── Tooltip ─── */
+    .tooltip-wrap { position: relative; display: inline-block; }
+    .tooltip-wrap .tip {
+      visibility: hidden; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+      font-size: 0.8rem; position: absolute; bottom: 130%; left: 50%;
+      transform: translateX(-50%); white-space: nowrap; z-index: 99;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .tooltip-wrap:hover .tip { visibility: visible; }
+
+    /* ─── Shimmer on load ─── */
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position:  200% 0; }
+    }
+  </style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="app">
+  <header>
+    <div class="logo">⛓ Web3 Quest</div>
+    <div class="score-badge">
+      XP <span id="hdr-xp">0</span> &nbsp;|&nbsp; Level <span id="hdr-lvl">1</span>
+    </div>
+  </header>
+
+  <!-- ════ HOME ════ -->
+  <div class="screen active" id="screen-home">
+    <div class="hero">
+      <span class="hero-icon">🌐</span>
+      <h1>Master <span>Web3</span><br>One Block at a Time</h1>
+      <p>An interactive quest that turns crypto concepts into hands-on challenges. Learn blockchain, wallets, smart contracts, NFTs, and DeFi.</p>
+      <button class="btn btn-primary btn-lg" onclick="showLevels()">Start Quest →</button>
+    </div>
+    <div style="display:flex; gap:24px; flex-wrap:wrap; justify-content:center; padding: 0 16px;">
+      <div style="text-align:center">
+        <div style="font-size:2rem">🧩</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px">6 Levels</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:2rem">❓</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px">30+ Questions</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:2rem">🔬</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px">Mini-Games</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:2rem">🏆</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px">XP & Rewards</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ LEVELS ════ -->
+  <div class="screen" id="screen-levels">
+    <div style="text-align:center">
+      <h2 style="font-size:1.6rem; font-weight:900">Choose Your Level</h2>
+      <p style="color:var(--muted); margin-top:8px">Complete levels in order to unlock new ones</p>
+    </div>
+    <div class="levels-grid" id="levels-grid"></div>
+    <button class="btn btn-secondary" onclick="showScreen('home')">← Back</button>
+  </div>
+
+  <!-- ════ LESSON ════ -->
+  <div class="screen" id="screen-lesson">
+    <div class="lesson-header">
+      <div class="progress-label">
+        <span id="progress-text">Concept</span>
+        <span id="progress-fraction">0 / 0</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <div id="lesson-content"></div>
+    <div id="quiz-feedback" class="feedback"></div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <button class="btn btn-secondary" id="btn-back-lesson" onclick="exitLesson()">✕ Quit</button>
+      <button class="btn btn-primary" id="btn-next-lesson" style="display:none" onclick="nextStep()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ════ RESULTS ════ -->
+  <div class="screen" id="screen-results">
+    <div class="results-card">
+      <span class="results-icon" id="results-icon">🏆</span>
+      <h2 id="results-title">Level Complete!</h2>
+      <div class="score-display" id="results-score">0 / 0</div>
+      <div class="xp-earned" id="results-xp">+0 XP earned</div>
+      <p id="results-msg" style="color:var(--muted); margin-bottom:32px"></p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="showLevels()">← All Levels</button>
+        <button class="btn btn-primary" id="btn-next-level" onclick="nextLevel()">Next Level →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ FINAL TROPHY ════ -->
+  <div class="screen" id="screen-trophy">
+    <div class="results-card">
+      <span class="results-icon">🏆</span>
+      <h2>Quest Complete!</h2>
+      <p style="color:var(--muted); margin:12px 0 8px">You've mastered all 6 Web3 concepts!</p>
+      <div class="score-display" id="trophy-xp">0 XP</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:16px 0 24px">
+        <span class="tag">⛓ Blockchain</span>
+        <span class="tag">👛 Wallets</span>
+        <span class="tag">📜 Smart Contracts</span>
+        <span class="tag">🖼 NFTs</span>
+        <span class="tag">💱 DeFi</span>
+        <span class="tag">🔐 Security</span>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="resetGame()">Play Again 🔄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const LEVELS = [
+  {
+    id: 0,
+    title: "Blockchain Basics",
+    icon: "⛓",
+    desc: "Discover what a blockchain really is",
+    xp: 100,
+    concept: {
+      icon: "⛓",
+      title: "What is a Blockchain?",
+      body: `
+        <p>A <strong>blockchain</strong> is a special kind of database. Instead of storing data in one central place (like a bank's server), it's stored across thousands of computers worldwide.</p>
+        <div class="highlight">Think of it like a shared Google Doc — but once something is written, it can NEVER be deleted or changed.</div>
+        <p>Data is grouped into <strong>blocks</strong>. Each block contains:</p>
+        <ul style="margin:12px 0 12px 20px; color:var(--muted); line-height:2">
+          <li><strong style="color:var(--text)">Transactions</strong> — records of what happened</li>
+          <li><strong style="color:var(--text)">A timestamp</strong> — when it happened</li>
+          <li><strong style="color:var(--text)">A hash</strong> — a unique fingerprint of the block</li>
+          <li><strong style="color:var(--text)">Previous hash</strong> — links it to the last block</li>
+        </ul>
+        <p>Blocks are chained together using those hashes — that's why it's called a blockchain!</p>
+        <div class="highlight">If anyone tries to tamper with a block, its hash changes — breaking the entire chain. This makes blockchains <strong>tamper-proof</strong>.</div>
+        <p style="margin-top:12px">Tags: <span class="tag">Decentralized</span><span class="tag">Immutable</span><span class="tag">Distributed</span></p>
+      `,
+      minigame: 'blockchain-viz'
+    },
+    questions: [
+      {
+        q: "What makes a blockchain different from a normal database?",
+        options: ["It's faster", "Data is stored across many computers and can't be changed", "It uses SQL", "It's owned by one company"],
+        correct: 1,
+        explain: "Blockchains are decentralized (many computers) and immutable (data can't be changed once written)."
+      },
+      {
+        q: "What connects one block to the next in a blockchain?",
+        options: ["A password", "A URL", "The previous block's hash", "A digital signature"],
+        correct: 2,
+        explain: "Each block stores the hash of the previous block, creating a chain. Changing any block would break all subsequent hashes."
+      },
+      {
+        q: "What happens if someone tries to alter a block in the middle of the chain?",
+        options: ["Nothing, it's easy to change", "The hash of that block changes, breaking the chain", "Only that block is affected", "The blockchain restarts"],
+        correct: 1,
+        explain: "Altering any block changes its hash, which no longer matches the 'previous hash' stored in the next block — invalidating the entire chain."
+      },
+      {
+        q: "Bitcoin's blockchain is best described as:",
+        options: ["A private company database", "A public, decentralized ledger of transactions", "A government-controlled system", "A centralized payment processor"],
+        correct: 1,
+        explain: "Bitcoin uses a public, decentralized blockchain where anyone can verify transactions without a central authority."
+      }
+    ]
+  },
+  {
+    id: 1,
+    title: "Wallets & Keys",
+    icon: "🔑",
+    desc: "Learn how crypto wallets really work",
+    xp: 120,
+    concept: {
+      icon: "🔑",
+      title: "Crypto Wallets & Keys",
+      body: `
+        <p>A crypto wallet doesn't actually <em>store</em> your coins — it stores your <strong>keys</strong>.</p>
+        <div class="highlight">Your wallet = a keychain. Your coins live on the blockchain. The keys let you prove ownership and authorize transactions.</div>
+        <p>There are two types of keys:</p>
+        <ul style="margin:12px 0 12px 20px; color:var(--muted); line-height:2">
+          <li><strong style="color:var(--accent2)">Public Key</strong> — Like your bank account number. Share it freely so people can send you crypto.</li>
+          <li><strong style="color:var(--accent)">Private Key</strong> — Like your PIN + password combined. NEVER share this. Anyone with it can spend your crypto.</li>
+        </ul>
+        <div class="highlight">Your wallet address is derived from your public key. It's safe to share.</div>
+        <p>A <strong>seed phrase</strong> (12-24 random words) is the master backup for your entire wallet. Write it on paper and keep it safe — if you lose it and lose your device, your crypto is gone forever.</p>
+        <p style="margin-top:12px">Tags: <span class="tag">Public Key</span><span class="tag">Private Key</span><span class="tag">Seed Phrase</span><span class="tag">Self-Custody</span></p>
+      `,
+      minigame: 'wallet-sim'
+    },
+    questions: [
+      {
+        q: "What does a crypto wallet actually store?",
+        options: ["Your coins", "Your private and public keys", "A copy of the blockchain", "Your transaction history on a server"],
+        correct: 1,
+        explain: "Wallets store cryptographic keys. The actual coins exist as records on the blockchain — the keys prove you own them."
+      },
+      {
+        q: "Which key should you NEVER share with anyone?",
+        options: ["Public key", "Wallet address", "Private key", "Transaction ID"],
+        correct: 2,
+        explain: "Your private key is like a master password. Anyone who has it can sign transactions and drain your wallet."
+      },
+      {
+        q: "What is a seed phrase used for?",
+        options: ["To encrypt your password", "To recover your wallet if you lose your device", "To speed up transactions", "To pay gas fees"],
+        correct: 1,
+        explain: "A seed phrase (12-24 words) can regenerate all your keys. It's the master backup — protect it like cash."
+      },
+      {
+        q: "Alice wants to receive ETH from Bob. What should she give Bob?",
+        options: ["Her private key", "Her seed phrase", "Her wallet address (public)", "Her bank account"],
+        correct: 2,
+        explain: "Your wallet address (derived from your public key) is safe to share. Never share your private key or seed phrase."
+      },
+      {
+        q: "What happens if you lose your private key AND your seed phrase?",
+        options: ["Customer support can recover it", "The blockchain resets it", "Your crypto is permanently inaccessible", "You can reset it with your email"],
+        correct: 2,
+        explain: "There's no central authority in crypto. No 'forgot password'. If you lose both, your funds are gone forever — this is why backups matter."
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "Transactions & Gas",
+    icon: "⚡",
+    desc: "Understand how crypto moves around",
+    xp: 130,
+    concept: {
+      icon: "⚡",
+      title: "Transactions & Gas Fees",
+      body: `
+        <p>A <strong>blockchain transaction</strong> is a signed instruction to move value or data. When you send ETH, you're broadcasting a message to the network:</p>
+        <div class="highlight">"I, <em>[your address]</em>, authorize sending <em>[X ETH]</em> to <em>[their address]</em>"</div>
+        <p>This message is signed with your <strong>private key</strong> — proving it's really you without revealing the key itself.</p>
+        <p>Validators (or miners) process your transaction and include it in a block. They charge a fee for this service called <strong>gas</strong>.</p>
+        <ul style="margin:12px 0 12px 20px; color:var(--muted); line-height:2">
+          <li><strong style="color:var(--text)">Gas</strong> — unit measuring computational work</li>
+          <li><strong style="color:var(--text)">Gas Price</strong> — how much you pay per gas unit (in Gwei)</li>
+          <li><strong style="color:var(--text)">Gas Limit</strong> — max gas you'll spend on a tx</li>
+        </ul>
+        <div class="highlight">Higher gas price = faster confirmation. Low gas = your tx might wait in the mempool for hours.</div>
+        <p>The <strong>mempool</strong> is the waiting room where unconfirmed transactions queue up. Validators pick the highest-fee transactions first.</p>
+        <p style="margin-top:12px">Tags: <span class="tag">Gas</span><span class="tag">Gwei</span><span class="tag">Mempool</span><span class="tag">Validators</span></p>
+      `,
+      minigame: null
+    },
+    questions: [
+      {
+        q: "What is 'gas' in Ethereum?",
+        options: ["Literal fuel for computers", "A unit measuring computational work for a transaction", "The speed of a transaction", "A type of token"],
+        correct: 1,
+        explain: "Gas measures the computational effort required to execute a transaction or smart contract on Ethereum."
+      },
+      {
+        q: "You want your transaction confirmed quickly. What should you do?",
+        options: ["Send a larger amount", "Use a lower gas price", "Use a higher gas price", "Wait for the weekend"],
+        correct: 2,
+        explain: "Validators prioritize higher-fee transactions. Paying more gas means your tx gets picked up faster."
+      },
+      {
+        q: "What is the mempool?",
+        options: ["A type of wallet", "A pool of all blockchain nodes", "A waiting area for unconfirmed transactions", "A smart contract pool"],
+        correct: 2,
+        explain: "The mempool (memory pool) is where transactions wait before being included in a block. High traffic = longer waits."
+      },
+      {
+        q: "How is a transaction authenticated without revealing your private key?",
+        options: ["Using your email", "Using a digital signature (signed with private key)", "Using a PIN", "By calling your bank"],
+        correct: 1,
+        explain: "Digital signatures use asymmetric cryptography — you sign with your private key, and anyone can verify with your public key, without ever revealing the private key."
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "Smart Contracts",
+    icon: "📜",
+    desc: "Code that runs on the blockchain",
+    xp: 150,
+    concept: {
+      icon: "📜",
+      title: "Smart Contracts",
+      body: `
+        <p>A <strong>smart contract</strong> is a program stored on a blockchain that executes automatically when certain conditions are met.</p>
+        <div class="highlight">Think of a vending machine: insert money + choose item → machine dispenses automatically. No cashier needed. Smart contracts are like vending machines for any kind of agreement.</div>
+        <p>Key properties:</p>
+        <ul style="margin:12px 0 12px 20px; color:var(--muted); line-height:2">
+          <li><strong style="color:var(--text)">Autonomous</strong> — runs automatically, no middlemen</li>
+          <li><strong style="color:var(--text)">Immutable</strong> — once deployed, code can't be changed</li>
+          <li><strong style="color:var(--text)">Transparent</strong> — anyone can read the code</li>
+          <li><strong style="color:var(--text)">Trustless</strong> — you trust the code, not a person</li>
+        </ul>
+        <p>Smart contracts power almost everything in Web3: DeFi swaps, NFT minting, DAOs, lending protocols, and more. They're written in languages like <strong>Solidity</strong> (Ethereum) or <strong>Rust</strong> (Solana).</p>
+        <div class="highlight">Warning: bugs in smart contracts are permanent and can lead to millions lost. The code IS the contract — there's no "customer support" to call.</div>
+        <p style="margin-top:12px">Tags: <span class="tag">Solidity</span><span class="tag">EVM</span><span class="tag">dApps</span><span class="tag">Trustless</span></p>
+      `,
+      minigame: null
+    },
+    questions: [
+      {
+        q: "What is a smart contract?",
+        options: ["A legal document signed digitally", "A self-executing program on the blockchain", "A contract between two banks", "A type of crypto token"],
+        correct: 1,
+        explain: "Smart contracts are programs that run on a blockchain and execute automatically when predefined conditions are met."
+      },
+      {
+        q: "Why are smart contracts called 'trustless'?",
+        options: ["They can't be trusted", "You trust the code to execute as written, not a person", "They require no internet", "They are written by trusted companies"],
+        correct: 1,
+        explain: "Trustless means you don't need to trust the other party — you trust the code. The contract executes automatically per its rules."
+      },
+      {
+        q: "What happens if there's a bug in a deployed smart contract?",
+        options: ["The developer patches it easily", "Users get automatic refunds", "The bug is permanent and could be exploited", "Ethereum automatically fixes it"],
+        correct: 2,
+        explain: "Once deployed, smart contract code is immutable. Bugs are permanent. This is why security audits are critical before deployment."
+      },
+      {
+        q: "Which language is most commonly used for Ethereum smart contracts?",
+        options: ["JavaScript", "Python", "Solidity", "Java"],
+        correct: 2,
+        explain: "Solidity is the dominant smart contract language for Ethereum and EVM-compatible blockchains."
+      },
+      {
+        q: "A DeFi lending protocol automatically liquidates collateral when its value drops. This is an example of:",
+        options: ["Manual banking", "A smart contract executing autonomously", "Centralized finance", "Government regulation"],
+        correct: 1,
+        explain: "DeFi protocols use smart contracts to enforce rules (like liquidation thresholds) automatically without human intervention."
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "NFTs & Tokens",
+    icon: "🖼",
+    desc: "Digital ownership on the blockchain",
+    xp: 140,
+    concept: {
+      icon: "🖼",
+      title: "NFTs & Token Standards",
+      body: `
+        <p>Tokens are digital assets created by smart contracts on a blockchain. There are two main types:</p>
+        <ul style="margin:12px 0 12px 20px; color:var(--muted); line-height:2">
+          <li><strong style="color:var(--accent3)">Fungible Tokens (ERC-20)</strong> — interchangeable. 1 USDC = 1 USDC. Like dollar bills.</li>
+          <li><strong style="color:var(--accent2)">Non-Fungible Tokens (ERC-721)</strong> — unique. Each NFT has a unique ID and can't be swapped 1:1.</li>
+        </ul>
+        <div class="highlight">An NFT proves on-chain ownership of something — art, music, game items, domain names, event tickets. The NFT is a certificate of ownership; the media itself may live elsewhere.</div>
+        <p>When you <strong>mint</strong> an NFT, a smart contract creates a unique token and assigns it to your wallet address. You can then sell, transfer, or hold it.</p>
+        <p>NFT marketplaces like OpenSea, Blur, and Magic Eden let users buy/sell NFTs. Creators can bake in <strong>royalties</strong> — getting a % of every future sale automatically via the smart contract.</p>
+        <div class="highlight">Owning an NFT of a JPEG doesn't mean you own the copyright. Read the license — most NFT projects only grant personal use rights.</div>
+        <p style="margin-top:12px">Tags: <span class="tag">ERC-20</span><span class="tag">ERC-721</span><span class="tag">Minting</span><span class="tag">Royalties</span></p>
+      `,
+      minigame: null
+    },
+    questions: [
+      {
+        q: "What does 'non-fungible' mean?",
+        options: ["It can be divided into smaller parts", "Each token is unique and not interchangeable with another", "It's not backed by anything", "It expires over time"],
+        correct: 1,
+        explain: "Non-fungible means unique. Two NFTs from the same collection are distinct — unlike ETH where 1 ETH always equals 1 ETH."
+      },
+      {
+        q: "What is the ERC-20 standard used for?",
+        options: ["Unique digital art", "Fungible tokens like stablecoins and DeFi tokens", "Domain names", "Game characters"],
+        correct: 1,
+        explain: "ERC-20 defines fungible tokens — interchangeable units. USDC, DAI, UNI, LINK are all ERC-20 tokens."
+      },
+      {
+        q: "You buy an NFT of a famous painting. What do you actually own?",
+        options: ["The physical painting", "The copyright to the image", "A unique token proving on-chain ownership", "All reproduction rights"],
+        correct: 2,
+        explain: "NFTs represent on-chain ownership of a token. Copyright and IP rights are separate — always read the project's license."
+      },
+      {
+        q: "How do NFT royalties work?",
+        options: ["The original creator manually collects fees", "A smart contract sends a % of each sale to the creator automatically", "A marketplace company pays creators monthly", "Royalties require government approval"],
+        correct: 1,
+        explain: "Royalties can be programmed into the NFT's smart contract, so creators automatically receive a percentage of every secondary sale."
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: "DeFi & Security",
+    icon: "🔐",
+    desc: "Decentralized finance and staying safe",
+    xp: 160,
+    concept: {
+      icon: "💱",
+      title: "DeFi & Web3 Security",
+      body: `
+        <p><strong>DeFi</strong> (Decentralized Finance) replaces banks and brokers with smart contracts. No accounts, no KYC — just connect your wallet.</p>
+        <ul style="margin:12px 0 12px 20px; color:var(--muted); line-height:2">
+          <li><strong style="color:var(--text)">DEX</strong> — Decentralized exchange (Uniswap, Curve). Trade tokens directly from your wallet.</li>
+          <li><strong style="color:var(--text)">Lending</strong> — Deposit collateral, borrow against it (Aave, Compound).</li>
+          <li><strong style="color:var(--text)">Yield Farming</strong> — Provide liquidity to earn trading fees + token rewards.</li>
+          <li><strong style="color:var(--text)">Stablecoins</strong> — Tokens pegged to fiat (USDC, DAI) for stability.</li>
+        </ul>
+        <div class="highlight">DeFi is permissionless — anyone worldwide can access it 24/7. But it's also risky — bugs, hacks, rug pulls, and volatility can wipe your funds.</div>
+        <p><strong>Stay safe in Web3:</strong></p>
+        <ul style="margin:12px 0 12px 20px; color:var(--danger); line-height:2; list-style:none">
+          <li>🚫 Never share your seed phrase — even with "support"</li>
+          <li>🚫 Don't click links in DMs</li>
+          <li>🚫 Use a hardware wallet for large amounts</li>
+          <li>✅ Verify contract addresses on official sites</li>
+          <li>✅ Use a separate wallet for connecting to new dApps</li>
+        </ul>
+        <p style="margin-top:12px">Tags: <span class="tag">DEX</span><span class="tag">AMM</span><span class="tag">Liquidity</span><span class="tag">Rug Pull</span><span class="tag">Phishing</span></p>
+      `,
+      minigame: null
+    },
+    questions: [
+      {
+        q: "What is a DEX (Decentralized Exchange)?",
+        options: ["A crypto exchange run by a company", "A platform where tokens swap directly via smart contracts without a middleman", "A government-regulated exchange", "A database of token prices"],
+        correct: 1,
+        explain: "DEXs like Uniswap use AMM (Automated Market Maker) smart contracts. You trade directly from your wallet — no sign-up, no KYC."
+      },
+      {
+        q: "Someone in Discord DMs you claiming to be MetaMask support and asks for your seed phrase. What do you do?",
+        options: ["Share it since they're official support", "Share only the first 6 words", "Ignore and block — it's a scam", "Share it if they verify with a code"],
+        correct: 2,
+        explain: "No legitimate crypto service will ever ask for your seed phrase. This is the most common scam in Web3. Block and report."
+      },
+      {
+        q: "What is a 'rug pull'?",
+        options: ["A type of NFT art style", "When developers abandon a project and steal investors' funds", "A DeFi lending strategy", "A blockchain consensus mechanism"],
+        correct: 1,
+        explain: "A rug pull is when project developers drain liquidity or sell their token allocations, leaving investors with worthless tokens."
+      },
+      {
+        q: "Why should you use a hardware wallet for large crypto holdings?",
+        options: ["It's faster for transactions", "Private keys are stored offline and can't be hacked remotely", "It earns more yield", "It reduces gas fees"],
+        correct: 1,
+        explain: "Hardware wallets (Ledger, Trezor) store private keys on a physical device never connected to the internet — immune to remote attacks."
+      },
+      {
+        q: "What does 'permissionless' mean in DeFi?",
+        options: ["No rules apply", "Anyone can access DeFi protocols without needing approval or identity verification", "Free transactions", "Immune to regulation"],
+        correct: 1,
+        explain: "Permissionless means no gatekeepers — anyone with a wallet and internet can use DeFi protocols 24/7 without signing up."
+      }
+    ]
+  }
+];
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let state = {
+  xp: 0,
+  level: 1,
+  completed: [],
+  currentLevelId: 0,
+  currentStep: 0,    // 0 = concept, 1..n = questions
+  correctAnswers: 0,
+  answered: false
+};
+
+function saveState() {
+  try { localStorage.setItem('web3q_state', JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('web3q_state');
+    if (s) state = { ...state, ...JSON.parse(s) };
+  } catch(e) {}
+  updateHeader();
+}
+
+function updateHeader() {
+  document.getElementById('hdr-xp').textContent = state.xp;
+  document.getElementById('hdr-lvl').textContent = state.level;
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function showLevels() {
+  renderLevelGrid();
+  showScreen('levels');
+}
+
+function renderLevelGrid() {
+  const grid = document.getElementById('levels-grid');
+  grid.innerHTML = LEVELS.map((lv, i) => {
+    const done = state.completed.includes(i);
+    const locked = i > 0 && !state.completed.includes(i - 1);
+    let statusHtml = '';
+    if (done) statusHtml = '<div class="level-status done">✓ Complete</div>';
+    else if (locked) statusHtml = '<div class="level-status lock">🔒 Locked</div>';
+    return `<div class="level-card ${done ? 'completed' : ''} ${locked ? 'locked' : ''}"
+      onclick="${locked ? '' : `startLevel(${i})`}">
+      <span class="level-icon">${lv.icon}</span>
+      <h3>${lv.title}</h3>
+      <p>${lv.desc}</p>
+      <div style="margin-top:8px; font-size:0.75rem; color:var(--accent3)">+${lv.xp} XP</div>
+      ${statusHtml}
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════
+   LESSON FLOW
+═══════════════════════════════════════════ */
+function startLevel(id) {
+  state.currentLevelId = id;
+  state.currentStep = 0;
+  state.correctAnswers = 0;
+  state.answered = false;
+  renderStep();
+  showScreen('lesson');
+}
+
+function renderStep() {
+  const lv = LEVELS[state.currentLevelId];
+  const totalSteps = 1 + lv.questions.length;
+  const step = state.currentStep;
+
+  // Progress
+  const totalQ = lv.questions.length;
+  const pct = step === 0 ? 0 : Math.round((step / totalQ) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-fraction').textContent = step === 0 ? `0 / ${totalQ}` : `${step} / ${totalQ}`;
+  document.getElementById('progress-text').textContent =
+    step === 0 ? 'Learn the concept' : `Question ${step} of ${totalQ}`;
+
+  // Feedback reset
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.display = 'none'; fb.className = 'feedback';
+
+  // Next button
+  const btnNext = document.getElementById('btn-next-lesson');
+  btnNext.style.display = 'none';
+
+  const content = document.getElementById('lesson-content');
+
+  if (step === 0) {
+    // Concept card
+    const c = lv.concept;
+    content.innerHTML = `
+      <div class="concept-card">
+        <span class="concept-icon">${c.icon}</span>
+        <h2>${c.title}</h2>
+        ${c.body}
+        ${c.minigame === 'blockchain-viz' ? buildBlockchainViz() : ''}
+        ${c.minigame === 'wallet-sim' ? buildWalletSim() : ''}
+      </div>`;
+    btnNext.textContent = 'Take the Quiz →';
+    btnNext.style.display = 'inline-flex';
+    if (c.minigame === 'wallet-sim') initWalletSim();
+  } else {
+    // Question
+    const q = lv.questions[step - 1];
+    state.answered = false;
+    const letters = ['A', 'B', 'C', 'D'];
+    content.innerHTML = `
+      <div class="quiz-question">
+        <div class="question-count">Question ${step} of ${lv.questions.length}</div>
+        <div class="question-text">${q.q}</div>
+        <div class="options">
+          ${q.options.map((opt, i) => `
+            <div class="option" id="opt-${i}" onclick="selectAnswer(${i})">
+              <span class="option-letter">${letters[i]}</span>
+              ${opt}
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+}
+
+function selectAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const lv = LEVELS[state.currentLevelId];
+  const q = lv.questions[state.currentStep - 1];
+  const isCorrect = idx === q.correct;
+  if (isCorrect) state.correctAnswers++;
+
+  // Style options
+  document.querySelectorAll('.option').forEach((el, i) => {
+    el.classList.add('disabled');
+    if (i === q.correct) el.classList.add('correct');
+    if (i === idx && !isCorrect) el.classList.add('wrong');
+  });
+
+  // Show feedback
+  const fb = document.getElementById('quiz-feedback');
+  fb.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = `<div class="feedback-title">${isCorrect ? '✓ Correct!' : '✗ Not quite'}</div>${q.explain}`;
+  fb.style.display = 'block';
+
+  // Show next
+  const btnNext = document.getElementById('btn-next-lesson');
+  const totalQ = lv.questions.length;
+  btnNext.textContent = state.currentStep < totalQ ? 'Next Question →' : 'See Results →';
+  btnNext.style.display = 'inline-flex';
+}
+
+function nextStep() {
+  const lv = LEVELS[state.currentLevelId];
+  const totalSteps = 1 + lv.questions.length;
+  state.currentStep++;
+
+  if (state.currentStep >= totalSteps) {
+    showResults();
+  } else {
+    renderStep();
+  }
+}
+
+function exitLesson() { showLevels(); }
+
+/* ═══════════════════════════════════════════
+   RESULTS
+═══════════════════════════════════════════ */
+function showResults() {
+  const lv = LEVELS[state.currentLevelId];
+  const total = lv.questions.length;
+  const correct = state.correctAnswers;
+  const pct = correct / total;
+
+  let xpEarned = Math.round(lv.xp * pct);
+  state.xp += xpEarned;
+  state.level = Math.floor(state.xp / 200) + 1;
+
+  if (!state.completed.includes(state.currentLevelId)) {
+    state.completed.push(state.currentLevelId);
+  }
+  saveState();
+  updateHeader();
+
+  const icons = ['😞','😕','🙂','😄','🌟','🏆'];
+  const iconIdx = Math.min(5, Math.floor(pct * 5) + (pct === 1 ? 1 : 0));
+  const msgs = [
+    "Keep practicing — review the concept and try again!",
+    "Getting there! Review the concept to strengthen your understanding.",
+    "Good effort! A bit more practice and you'll master it.",
+    "Nice work! You're building solid Web3 knowledge.",
+    "Excellent! Almost perfect — you really know this stuff.",
+    "Perfect score! You've completely mastered this topic! 🎉"
+  ];
+
+  document.getElementById('results-icon').textContent = icons[iconIdx];
+  document.getElementById('results-title').textContent = pct === 1 ? 'Perfect Score!' : 'Level Complete!';
+  document.getElementById('results-score').textContent = `${correct} / ${total}`;
+  document.getElementById('results-xp').textContent = `+${xpEarned} XP earned`;
+  document.getElementById('results-msg').textContent = msgs[iconIdx];
+
+  const nextBtn = document.getElementById('btn-next-level');
+  if (state.currentLevelId >= LEVELS.length - 1) {
+    nextBtn.textContent = '🏆 Trophy';
+  }
+
+  showScreen('results');
+
+  if (state.completed.length === LEVELS.length && state.currentLevelId === LEVELS.length - 1) {
+    setTimeout(() => {
+      document.getElementById('trophy-xp').textContent = state.xp + ' XP';
+      showScreen('trophy');
+    }, 2500);
+  }
+}
+
+function nextLevel() {
+  if (state.currentLevelId >= LEVELS.length - 1) {
+    document.getElementById('trophy-xp').textContent = state.xp + ' XP';
+    showScreen('trophy');
+  } else {
+    startLevel(state.currentLevelId + 1);
+  }
+}
+
+function resetGame() {
+  state = { xp: 0, level: 1, completed: [], currentLevelId: 0, currentStep: 0, correctAnswers: 0, answered: false };
+  saveState(); updateHeader(); showLevels();
+}
+
+/* ═══════════════════════════════════════════
+   MINI-GAME: BLOCKCHAIN VISUALIZER
+═══════════════════════════════════════════ */
+function buildBlockchainViz() {
+  return `
+    <div style="margin-top:24px">
+      <div style="font-weight:700; margin-bottom:12px; color:var(--accent2)">🔬 Interactive Blockchain</div>
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px">See how each block links to the previous one. Try adding a block!</p>
+      <div class="chain-wrap"><div class="chain" id="chain-viz"></div></div>
+      <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap">
+        <input class="game-input" id="tx-input" placeholder="Enter a transaction (e.g. Alice → Bob 1 ETH)" style="flex:1; min-width:200px" />
+        <button class="btn btn-primary" onclick="addBlock()">Mine Block ⛏</button>
+      </div>
+    </div>`;
+}
+
+let chainBlocks = [];
+function shortHash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+  return '0x' + (Math.abs(h) >>> 0).toString(16).padStart(8, '0').toUpperCase();
+}
+
+function renderChain() {
+  const el = document.getElementById('chain-viz');
+  if (!el) return;
+  el.innerHTML = chainBlocks.map((b, i) => `
+    ${i > 0 ? '<span class="chain-arrow">→</span>' : ''}
+    <div class="block ${i === 0 ? 'genesis' : ''} ${i === chainBlocks.length - 1 && i > 0 ? 'latest' : ''}">
+      <div class="block-label">Block #${b.id}</div>
+      <div class="block-label">Hash</div>
+      <div class="block-val">${b.hash}</div>
+      <div class="block-label">Prev Hash</div>
+      <div class="block-val" style="color:var(--muted)">${b.prevHash}</div>
+      <div class="block-label">Data</div>
+      <div class="block-val" style="color:var(--accent3); font-size:0.7rem">${b.data}</div>
+    </div>`).join('');
+  el.scrollLeft = el.scrollWidth;
+}
+
+function addBlock() {
+  const input = document.getElementById('tx-input');
+  const data = input.value.trim() || `Tx #${chainBlocks.length}`;
+  const prev = chainBlocks.length ? chainBlocks[chainBlocks.length - 1].hash : '0x00000000';
+  const hash = shortHash(data + prev + chainBlocks.length);
+  chainBlocks.push({ id: chainBlocks.length, hash, prevHash: prev, data });
+  input.value = '';
+  renderChain();
+}
+
+function initBlockchainViz() {
+  chainBlocks = [];
+  chainBlocks.push({ id: 0, hash: '0xGENESIS', prevHash: '0x00000000', data: 'Genesis Block' });
+  renderChain();
+}
+
+/* ═══════════════════════════════════════════
+   MINI-GAME: WALLET SIMULATOR
+═══════════════════════════════════════════ */
+function buildWalletSim() {
+  return `
+    <div style="margin-top:24px">
+      <div style="font-weight:700; margin-bottom:12px; color:var(--accent2)">👛 Wallet Simulator</div>
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:16px">Simulate creating a wallet and sending transactions!</p>
+      <div id="wallet-ui"></div>
+    </div>`;
+}
+
+let walletState = { address: '', balance: 5.0, txs: [], generated: false };
+
+function initWalletSim() {
+  setTimeout(() => {
+    walletState = { address: '', balance: 5.0, txs: [], generated: false };
+    renderWallet();
+  }, 100);
+}
+
+function renderWallet() {
+  const el = document.getElementById('wallet-ui');
+  if (!el) return;
+
+  if (!walletState.generated) {
+    el.innerHTML = `
+      <div class="wallet-game">
+        <p style="color:var(--muted); margin-bottom:16px">Start by generating a wallet keypair:</p>
+        <button class="btn btn-primary" onclick="generateWallet()">🔑 Generate Wallet</button>
+      </div>`;
+    return;
+  }
+
+  const txHtml = walletState.txs.length === 0
+    ? '<p style="color:var(--muted); text-align:center; padding:16px 0">No transactions yet</p>'
+    : walletState.txs.map(tx => `
+        <div class="tx-item">
+          <div>
+            <div style="font-weight:700">${tx.label}</div>
+            <div style="color:var(--muted); font-size:0.75rem">${tx.time}</div>
+          </div>
+          <div class="amount ${tx.positive ? 'positive' : 'negative'}">${tx.positive ? '+' : ''}${tx.amount} ETH</div>
+        </div>`).join('');
+
+  el.innerHTML = `
+    <div class="wallet-game">
+      <div class="wallet-label">Your Public Address (safe to share)</div>
+      <div class="wallet-display">${walletState.address}</div>
+      <div class="wallet-label">Balance</div>
+      <div class="balance-big">${walletState.balance.toFixed(4)} ETH</div>
+      <div class="wallet-label" style="margin-bottom:8px">Send ETH</div>
+      <div class="send-form">
+        <div class="input-row">
+          <input class="game-input" id="sim-to" placeholder="Recipient address (0x...)" />
+        </div>
+        <div>
+          <div class="wallet-label">Amount: <span id="sim-amt-label">0.1</span> ETH</div>
+          <input type="range" min="0.01" max="${walletState.balance.toFixed(2)}" step="0.01" value="0.1" id="sim-amt"
+            oninput="document.getElementById('sim-amt-label').textContent=parseFloat(this.value).toFixed(2)" />
+        </div>
+        <button class="btn btn-primary" onclick="simSend()">Send Transaction ✈</button>
+      </div>
+      <div style="margin-top:20px">
+        <div class="wallet-label" style="margin-bottom:8px">Transaction History</div>
+        ${txHtml}
+      </div>
+    </div>`;
+}
+
+function generateWallet() {
+  const chars = '0123456789abcdef';
+  let addr = '0x';
+  for (let i = 0; i < 40; i++) addr += chars[Math.floor(Math.random() * 16)];
+  walletState.address = addr;
+  walletState.generated = true;
+  renderWallet();
+}
+
+function simSend() {
+  const to = document.getElementById('sim-to').value.trim() || '0x' + Array(40).fill(0).map(() => '0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+  const amt = parseFloat(document.getElementById('sim-amt').value);
+  if (amt > walletState.balance) { alert('Insufficient balance!'); return; }
+  walletState.balance -= amt;
+  walletState.txs.unshift({
+    label: `→ ${to.slice(0, 10)}...`,
+    amount: -amt,
+    positive: false,
+    time: new Date().toLocaleTimeString()
+  });
+  renderWallet();
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+loadState();
+
+// After rendering concept with blockchain viz, init it
+const observer = new MutationObserver(() => {
+  if (document.getElementById('chain-viz') && chainBlocks.length === 0) {
+    initBlockchainViz();
+  }
+});
+observer.observe(document.getElementById('lesson-content'), { childList: true, subtree: true });
+</script>
+</body>
+</html>
